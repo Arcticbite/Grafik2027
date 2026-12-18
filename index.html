@@ -1,15 +1,14 @@
 <!DOCTYPE html>
 <html lang="ru">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f172a">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <title>График смен A. Malyshko 2027</title>
   <style>
-    /* Основные цветовые переменные тёмной темы */
     :root {
       --bg: #0f172a;
       --surface: #1e293b;
@@ -74,6 +73,7 @@
       display: flex;
       flex-direction: column;
       gap: 2px;
+      min-width: 0;
     }
 
     .header-title {
@@ -88,6 +88,9 @@
       color: #ffffff;
       letter-spacing: 0.02em;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header-actions {
@@ -98,18 +101,17 @@
     }
 
     .icon-btn {
-      width: 48px;
-      height: 48px;
+      width: 46px;
+      height: 46px;
       border-radius: var(--radius);
       border: 1px solid var(--border);
       background-color: var(--surface);
       color: var(--text);
-      font-size: 1.25rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background-color 0.15s ease, transform 0.1s ease;
+      transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease, color 0.15s ease;
     }
 
     .icon-btn:active {
@@ -118,8 +120,14 @@
       border-color: var(--accent-primary);
     }
 
-    /* Навигация по неделям */
-    .week-nav {
+    .icon-btn.is-active {
+      background-color: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    /* Навигация */
+    .period-nav {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       gap: 8px;
@@ -159,19 +167,25 @@
       border-color: rgba(56, 189, 248, 0.35);
     }
 
-    /* Список 7 карточек дней */
-    .days-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    /* Контейнер основного вида (Неделя / Месяц) */
+    .view-container {
       width: 100%;
+      flex: 1;
       touch-action: pan-y;
       will-change: transform, opacity;
       transition: transform 0.18s ease-out, opacity 0.18s ease-out;
     }
 
-    .days-list.is-swiping {
+    .view-container.is-swiping {
       transition: none;
+    }
+
+    /* РЕЖИМ НЕДЕЛЯ: вертикальный список из 7 карточек */
+    .days-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
     }
 
     .day-card {
@@ -201,11 +215,15 @@
       box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
     }
 
+    .day-card.is-today {
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
     .day-card.is-outside {
       opacity: 0.42;
     }
 
-    /* Левый цветовой флажок — ровно 15% ширины */
+    /* Левый цветовой флажок — 15% ширины */
     .day-flag {
       width: 15%;
       flex-shrink: 0;
@@ -215,7 +233,6 @@
       justify-content: center;
     }
 
-    /* Зелёная галочка для отработанной смены */
     .done-check {
       width: 28px;
       height: 28px;
@@ -238,7 +255,6 @@
       stroke-linejoin: round;
     }
 
-    /* Основное содержимое карточки */
     .day-content {
       width: 85%;
       display: flex;
@@ -355,6 +371,132 @@
       color: #fde68a;
       background-color: rgba(234, 179, 8, 0.14);
       border-color: rgba(234, 179, 8, 0.4);
+    }
+
+    /* РЕЖИМ МЕСЯЦ: адаптивная сетка из 28–31 плиток */
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    @media (max-width: 340px) {
+      .month-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+    }
+
+    .month-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      min-height: 82px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .month-tile.is-pressing {
+      transform: scale(0.95);
+      border-color: var(--accent-primary);
+      background-color: #243349;
+    }
+
+    .month-tile.is-today {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+    }
+
+    .month-tile.is-selected {
+      border-color: var(--accent-primary);
+      background-color: #25334a;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45);
+    }
+
+    .tile-flag {
+      height: 8px;
+      width: 100%;
+      background-color: var(--card-accent, var(--accent-white));
+      flex-shrink: 0;
+    }
+
+    .tile-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6px 7px 7px;
+      gap: 2px;
+    }
+
+    .tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .tile-weekday {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--card-accent, var(--text-muted));
+    }
+
+    .tile-check {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background-color: rgba(34, 197, 94, 0.18);
+      border: 1.5px solid #22c55e;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tile-check svg {
+      width: 9px;
+      height: 9px;
+      stroke: #4ade80;
+      fill: none;
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tile-date {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .tile-shift {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tile-shift.is-work {
+      color: var(--text);
+    }
+
+    .tile-shift.is-edited::after {
+      content: " •";
+      color: var(--accent-yellow);
     }
 
     /* Модальные окна */
@@ -487,7 +629,6 @@
       display: none;
     }
 
-    /* Редактор смены */
     .shift-options {
       display: flex;
       flex-direction: column;
@@ -668,21 +809,22 @@
     }
   </style>
 </head>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js');
-  });
-}
-</script>
 <body>
   <main class="app">
     <header class="header">
       <div class="header-info">
         <h1 class="header-title">График 2027</h1>
-        <p class="header-subtitle" id="weekRangeText">04.01 – 10.01</p>
+        <p class="header-subtitle" id="periodRangeText">04.01 – 10.01</p>
       </div>
       <div class="header-actions">
+        <button type="button" class="icon-btn" id="toggleViewBtn" aria-label="Режим Месяц / Неделя" title="Переключить Неделя / Месяц">
+          <svg id="toggleViewIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+        </button>
         <button type="button" class="icon-btn" id="openStatsBtn" aria-label="Статистика" title="Статистика">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="20" x2="18" y2="10"></line>
@@ -701,13 +843,13 @@ if ('serviceWorker' in navigator) {
       </div>
     </header>
 
-    <nav class="week-nav" aria-label="Навигация по неделям">
-      <button type="button" class="nav-btn" id="prevWeekBtn">← Пред. неделя</button>
-      <button type="button" class="nav-btn nav-btn-center" id="todayWeekBtn">Сегодня / Старт</button>
-      <button type="button" class="nav-btn" id="nextWeekBtn">След. неделя →</button>
+    <nav class="period-nav" aria-label="Навигация">
+      <button type="button" class="nav-btn" id="prevPeriodBtn">← Пред. неделя</button>
+      <button type="button" class="nav-btn nav-btn-center" id="todayBtn">Сегодня / Старт</button>
+      <button type="button" class="nav-btn" id="nextPeriodBtn">След. неделя →</button>
     </nav>
 
-    <section class="days-list" id="daysList"></section>
+    <section class="view-container" id="viewContainer"></section>
 
     <p class="footer-note">A. Malyshko · Офлайн-хранилище · Свайп / зажатие 1 сек</p>
   </main>
@@ -812,8 +954,8 @@ if ('serviceWorker' in navigator) {
     (function () {
       "use strict";
 
-      /* === 1. КОНСТАНТЫ И СПИСКИ ДАННЫХ (verified_2027.json) === */
-      var STORAGE_KEY = "grafik_malyshko_2027_v10";
+      /* === 1. КОНСТАНТЫ И СПИСКИ ДАННЫХ (сверенные с Roboczy.xlsx, 365/365) === */
+      var STORAGE_KEY = "grafik_malyshko_2027_v11";
       var OVERRIDES_KEY = "grafik_malyshko_2027_overrides_v10";
       var YEAR = 2027;
       var MIN_DATE = "2027-01-01";
@@ -860,10 +1002,15 @@ if ('serviceWorker' in navigator) {
         "2027-12-15": 1
       };
 
+      // Особые дни и правки из Roboczy.xlsx (включая 27–30 декабря 2027)
       var SPECIAL = {
         "2027-05-02": { title: "Выходной", time: "", hours: 0, color: "yellow", badge: "Выходной" },
         "2027-05-28": { title: "Выходной", time: "", hours: 0, color: "purple", badge: "За праздник в ВС" },
         "2027-08-11": { title: "Смена 2", time: "14:00–22:00", hours: 8, color: "orange", badge: "Рабочий день" },
+        "2027-12-27": { title: "Смена 1", time: "06:00–14:00", hours: 8, color: "white", badge: "Рабочий день" },
+        "2027-12-28": { title: "Смена 1", time: "06:00–14:00", hours: 8, color: "white", badge: "Рабочий день" },
+        "2027-12-29": { title: "Смена 1", time: "06:00–14:00", hours: 8, color: "white", badge: "Рабочий день" },
+        "2027-12-30": { title: "Смена 1", time: "06:00–14:00", hours: 8, color: "white", badge: "Рабочий день" },
         "2027-12-31": { title: "Выходной", time: "", hours: 0, color: "purple", badge: "За праздник в ВС" }
       };
 
@@ -876,6 +1023,20 @@ if ('serviceWorker' in navigator) {
         purple: "var(--accent-purple)",
         yellow: "var(--accent-yellow)"
       };
+
+      var ICON_GRID =
+        '<rect x="3" y="3" width="7" height="7" rx="1"></rect>' +
+        '<rect x="14" y="3" width="7" height="7" rx="1"></rect>' +
+        '<rect x="14" y="14" width="7" height="7" rx="1"></rect>' +
+        '<rect x="3" y="14" width="7" height="7" rx="1"></rect>';
+
+      var ICON_LIST =
+        '<line x1="8" y1="6" x2="21" y2="6"></line>' +
+        '<line x1="8" y1="12" x2="21" y2="12"></line>' +
+        '<line x1="8" y1="18" x2="21" y2="18"></line>' +
+        '<line x1="3" y1="6" x2="3.01" y2="6"></line>' +
+        '<line x1="3" y1="12" x2="3.01" y2="12"></line>' +
+        '<line x1="3" y1="18" x2="3.01" y2="18"></line>';
 
       /* === 2. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ДАТ === */
       function parseISO(iso) {
@@ -1006,6 +1167,8 @@ if ('serviceWorker' in navigator) {
       var overrides = {};
       var todayISO = toISO(new Date());
       var currentMonday = getMonday(todayISO >= MIN_DATE && todayISO <= MAX_DATE ? todayISO : DEFAULT_START);
+      var currentMonth = (todayISO >= MIN_DATE && todayISO <= MAX_DATE) ? parseISO(todayISO).getMonth() : 0;
+      var viewMode = "week"; // "week" | "month"
       var highlightedISO = null;
       var editingISO = null;
       var editingType = "shift1";
@@ -1013,9 +1176,11 @@ if ('serviceWorker' in navigator) {
       var statsPeriod = "week";
       var statsMonth = 0;
       var longPressTimer = null;
-      var activeCard = null;
+      var activeEl = null;
+      var longPressed = false;
       var midnightTimer = null;
       var isAnimating = false;
+
       function initData() {
         var cached = safeReadJSON(STORAGE_KEY);
         if (!Array.isArray(cached) || cached.length !== 365) {
@@ -1045,84 +1210,153 @@ if ('serviceWorker' in navigator) {
         return (Math.round(n * 10) / 10) + " ч";
       }
 
+      function shortShiftLabel(title) {
+        if (title === "Смена 1") return "См. 1";
+        if (title === "Смена 2") return "См. 2";
+        if (title === "Праздник") return "Праздник";
+        return "Вых.";
+      }
+
       /* === 4. ОТРИСОВКА === */
       function render() {
-        var weekRangeText = document.getElementById("weekRangeText");
-        var daysList = document.getElementById("daysList");
-        var prevBtn = document.getElementById("prevWeekBtn");
-        var nextBtn = document.getElementById("nextWeekBtn");
+        var rangeEl = document.getElementById("periodRangeText");
+        var container = document.getElementById("viewContainer");
+        var prevBtn = document.getElementById("prevPeriodBtn");
+        var nextBtn = document.getElementById("nextPeriodBtn");
+        var toggleBtn = document.getElementById("toggleViewBtn");
+        var toggleIcon = document.getElementById("toggleViewIcon");
 
-        weekRangeText.textContent = fmtDDMM(currentMonday) + " – " + fmtDDMM(addDays(currentMonday, 6));
-        prevBtn.disabled = currentMonday <= MIN_MONDAY;
-        nextBtn.disabled = currentMonday >= MAX_MONDAY;
+        if (viewMode === "week") {
+          toggleBtn.classList.remove("is-active");
+          toggleIcon.innerHTML = ICON_GRID;
+          rangeEl.textContent = fmtDDMM(currentMonday) + " – " + fmtDDMM(addDays(currentMonday, 6));
+          prevBtn.textContent = "← Пред. неделя";
+          nextBtn.textContent = "След. неделя →";
+          prevBtn.disabled = currentMonday <= MIN_MONDAY;
+          nextBtn.disabled = currentMonday >= MAX_MONDAY;
 
-        var frag = document.createDocumentFragment();
-        for (var i = 0; i < 7; i++) {
-          var iso = addDays(currentMonday, i);
-          var item = getDay(iso);
-          var card = document.createElement("article");
-          card.className = "day-card";
+          var listEl = document.createElement("div");
+          listEl.className = "days-list";
 
-          if (!item) {
-            var dt = parseISO(iso);
-            card.classList.add("is-outside");
-            card.style.setProperty("--card-accent", "#475569");
+          for (var i = 0; i < 7; i++) {
+            var iso = addDays(currentMonday, i);
+            var item = getDay(iso);
+            var card = document.createElement("article");
+            card.className = "day-card";
+
+            if (!item) {
+              var dt = parseISO(iso);
+              card.classList.add("is-outside");
+              card.style.setProperty("--card-accent", "#475569");
+              card.innerHTML =
+                '<div class="day-flag"></div>' +
+                '<div class="day-content">' +
+                  '<div class="day-left">' +
+                    '<div class="day-date-row">' +
+                      '<span class="day-weekday">' + WEEKDAYS[dt.getDay()] + '</span>' +
+                      '<span class="day-date">' + fmtDDMM(iso) + '</span>' +
+                    '</div>' +
+                    '<div class="day-status">Вне 2027 года</div>' +
+                  '</div>' +
+                  '<div class="day-right"><span class="day-time is-off">—</span></div>' +
+                '</div>';
+              listEl.appendChild(card);
+              continue;
+            }
+
+            card.dataset.iso = iso;
+            card.style.setProperty("--card-accent", COLOR_CSS[item.color] || "var(--accent-white)");
+            if (iso === todayISO) card.classList.add("is-today");
+            if (iso === highlightedISO) card.classList.add("is-selected");
+
+            var isWork = item.title === "Смена 1" || item.title === "Смена 2";
+            var isDone = isWork && iso < todayISO;
+            var checkHtml = isDone
+              ? '<span class="done-check" title="Смена отработана"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span>'
+              : "";
+
+            var badgesHtml = '<span class="badge">' + item.badge + '</span>';
+            if (item.isEdited) badgesHtml += '<span class="badge badge-edited">Изм.</span>';
+            if (iso === highlightedISO) badgesHtml += '<span class="badge badge-selected">Выбрано</span>';
+
+            var rightHtml = '<span class="day-time is-off">Выходной</span>';
+            if (item.time) {
+              var hrs = typeof item.hours === "number" ? item.hours : 8;
+              var hrsCls = hrs !== 8 ? "day-hours is-custom" : "day-hours";
+              rightHtml = '<span class="day-time">' + item.time + '</span><span class="' + hrsCls + '">' + formatHours(hrs) + '</span>';
+            }
+
             card.innerHTML =
-              '<div class="day-flag"></div>' +
+              '<div class="day-flag">' + checkHtml + '</div>' +
               '<div class="day-content">' +
                 '<div class="day-left">' +
                   '<div class="day-date-row">' +
-                    '<span class="day-weekday">' + WEEKDAYS[dt.getDay()] + '</span>' +
+                    '<span class="day-weekday">' + item.weekday + '</span>' +
                     '<span class="day-date">' + fmtDDMM(iso) + '</span>' +
                   '</div>' +
-                  '<div class="day-status">Вне 2027 года</div>' +
+                  '<div class="day-status">' + item.title + '</div>' +
+                  '<div class="day-badges">' + badgesHtml + '</div>' +
                 '</div>' +
-                '<div class="day-right"><span class="day-time is-off">—</span></div>' +
+                '<div class="day-right">' + rightHtml + '</div>' +
               '</div>';
-            frag.appendChild(card);
-            continue;
+
+            listEl.appendChild(card);
           }
 
-          card.dataset.iso = iso;
-          card.style.setProperty("--card-accent", COLOR_CSS[item.color] || "var(--accent-white)");
-          if (iso === highlightedISO) card.classList.add("is-selected");
+          container.innerHTML = "";
+          container.appendChild(listEl);
+        } else {
+          toggleBtn.classList.add("is-active");
+          toggleIcon.innerHTML = ICON_LIST;
+          rangeEl.textContent = MONTHS[currentMonth] + " " + YEAR;
+          prevBtn.textContent = "← Пред. месяц";
+          nextBtn.textContent = "След. месяц →";
+          prevBtn.disabled = currentMonth <= 0;
+          nextBtn.disabled = currentMonth >= 11;
 
-          var isWork = item.title === "Смена 1" || item.title === "Смена 2";
-          var isDone = isWork && iso < todayISO;
-          var checkHtml = isDone
-            ? '<span class="done-check" title="Смена отработана"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span>'
-            : "";
+          var gridEl = document.createElement("div");
+          gridEl.className = "month-grid";
 
-          var badgesHtml = '<span class="badge">' + item.badge + '</span>';
-          if (item.isEdited) badgesHtml += '<span class="badge badge-edited">Изм.</span>';
-          if (iso === highlightedISO) badgesHtml += '<span class="badge badge-selected">Выбрано</span>';
+          var prefix = YEAR + "-" + String(currentMonth + 1).padStart(2, "0") + "-";
+          var daysCount = new Date(YEAR, currentMonth + 1, 0).getDate();
 
-          var rightHtml = '<span class="day-time is-off">Выходной</span>';
-          if (item.time) {
-            var hrs = typeof item.hours === "number" ? item.hours : 8;
-            var hrsCls = hrs !== 8 ? "day-hours is-custom" : "day-hours";
-            rightHtml = '<span class="day-time">' + item.time + '</span><span class="' + hrsCls + '">' + formatHours(hrs) + '</span>';
-          }
+          for (var d = 1; d <= daysCount; d++) {
+            var mIso = prefix + String(d).padStart(2, "0");
+            var mItem = getDay(mIso);
+            if (!mItem) continue;
 
-          card.innerHTML =
-            '<div class="day-flag">' + checkHtml + '</div>' +
-            '<div class="day-content">' +
-              '<div class="day-left">' +
-                '<div class="day-date-row">' +
-                  '<span class="day-weekday">' + item.weekday + '</span>' +
-                  '<span class="day-date">' + fmtDDMM(iso) + '</span>' +
+            var tile = document.createElement("div");
+            tile.className = "month-tile";
+            tile.dataset.iso = mIso;
+            tile.style.setProperty("--card-accent", COLOR_CSS[mItem.color] || "var(--accent-white)");
+            if (mIso === todayISO) tile.classList.add("is-today");
+            if (mIso === highlightedISO) tile.classList.add("is-selected");
+
+            var mIsWork = mItem.title === "Смена 1" || mItem.title === "Смена 2";
+            var mIsDone = mIsWork && mIso < todayISO;
+            var mCheckHtml = mIsDone
+              ? '<span class="tile-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span>'
+              : "";
+
+            var shiftCls = "tile-shift" + (mIsWork ? " is-work" : "") + (mItem.isEdited ? " is-edited" : "");
+
+            tile.innerHTML =
+              '<div class="tile-flag"></div>' +
+              '<div class="tile-body">' +
+                '<div class="tile-top">' +
+                  '<span class="tile-weekday">' + mItem.weekday + '</span>' +
+                  mCheckHtml +
                 '</div>' +
-                '<div class="day-status">' + item.title + '</div>' +
-                '<div class="day-badges">' + badgesHtml + '</div>' +
-              '</div>' +
-              '<div class="day-right">' + rightHtml + '</div>' +
-            '</div>';
+                '<div class="tile-date">' + String(d).padStart(2, "0") + '</div>' +
+                '<div class="' + shiftCls + '">' + shortShiftLabel(mItem.title) + '</div>' +
+              '</div>';
 
-          frag.appendChild(card);
+            gridEl.appendChild(tile);
+          }
+
+          container.innerHTML = "";
+          container.appendChild(gridEl);
         }
-
-        daysList.innerHTML = "";
-        daysList.appendChild(frag);
       }
 
       function renderStats() {
@@ -1237,29 +1471,72 @@ if ('serviceWorker' in navigator) {
 
       /* === 6. ИНИЦИАЛИЗАЦИЯ И СОБЫТИЯ === */
       function bindEvents() {
-        var daysList = document.getElementById("daysList");
+        var container = document.getElementById("viewContainer");
 
-        document.getElementById("prevWeekBtn").addEventListener("click", function () {
-          if (currentMonday > MIN_MONDAY) {
-            currentMonday = addDays(currentMonday, -7);
-            highlightedISO = null;
-            render();
+        // Переключение режима Неделя <-> Месяц
+        document.getElementById("toggleViewBtn").addEventListener("click", function () {
+          if (viewMode === "week") {
+            var dt = parseISO(addDays(currentMonday, 3));
+            currentMonth = dt.getFullYear() === YEAR ? dt.getMonth() : 0;
+            viewMode = "month";
+          } else {
+            viewMode = "week";
           }
-        });
-
-        document.getElementById("nextWeekBtn").addEventListener("click", function () {
-          if (currentMonday < MAX_MONDAY) {
-            currentMonday = addDays(currentMonday, 7);
-            highlightedISO = null;
-            render();
-          }
-        });
-
-        document.getElementById("todayWeekBtn").addEventListener("click", function () {
-          var t = toISO(new Date());
-          currentMonday = getMonday(t >= MIN_DATE && t <= MAX_DATE ? t : DEFAULT_START);
           highlightedISO = null;
           render();
+        });
+
+        document.getElementById("prevPeriodBtn").addEventListener("click", function () {
+          if (viewMode === "week") {
+            if (currentMonday > MIN_MONDAY) {
+              currentMonday = addDays(currentMonday, -7);
+              highlightedISO = null;
+              render();
+            }
+          } else {
+            if (currentMonth > 0) {
+              currentMonth--;
+              highlightedISO = null;
+              render();
+            }
+          }
+        });
+
+        document.getElementById("nextPeriodBtn").addEventListener("click", function () {
+          if (viewMode === "week") {
+            if (currentMonday < MAX_MONDAY) {
+              currentMonday = addDays(currentMonday, 7);
+              highlightedISO = null;
+              render();
+            }
+          } else {
+            if (currentMonth < 11) {
+              currentMonth++;
+              highlightedISO = null;
+              render();
+            }
+          }
+        });
+
+        document.getElementById("todayBtn").addEventListener("click", function () {
+          var t = toISO(new Date());
+          var target = (t >= MIN_DATE && t <= MAX_DATE) ? t : DEFAULT_START;
+          currentMonday = getMonday(target);
+          currentMonth = parseISO(target).getMonth();
+          highlightedISO = null;
+          render();
+        });
+
+        // Клик по плитке в режиме Месяц открывает эту неделю
+        container.addEventListener("click", function (e) {
+          if (viewMode !== "month" || longPressed) return;
+          var tile = e.target.closest(".month-tile");
+          if (tile && tile.dataset.iso) {
+            currentMonday = getMonday(tile.dataset.iso);
+            highlightedISO = tile.dataset.iso;
+            viewMode = "week";
+            render();
+          }
         });
 
         // Календарь (ручной ввод ДД.ММ.ГГГГ)
@@ -1303,6 +1580,7 @@ if ('serviceWorker' in navigator) {
           }
           var iso = toISO(dt);
           currentMonday = getMonday(iso);
+          currentMonth = m - 1;
           highlightedISO = iso;
           closeModal("calendarModal");
           render();
@@ -1316,8 +1594,14 @@ if ('serviceWorker' in navigator) {
         // Статистика
         document.getElementById("openStatsBtn").addEventListener("click", function () {
           statsMode = "fact";
-          var dt = parseISO(currentMonday);
-          statsMonth = dt.getFullYear() === YEAR ? dt.getMonth() : 0;
+          if (viewMode === "month") {
+            statsPeriod = "month";
+            statsMonth = currentMonth;
+          } else {
+            statsPeriod = "week";
+            var dt = parseISO(currentMonday);
+            statsMonth = dt.getFullYear() === YEAR ? dt.getMonth() : 0;
+          }
           renderStats();
           openModal("statsModal");
         });
@@ -1381,47 +1665,55 @@ if ('serviceWorker' in navigator) {
           el.addEventListener("click", function (e) { if (e.target === el) closeModal(id); });
         });
 
-        // Свайпы + долгое нажатие 1 сек
+        // Свайпы + долгое нажатие 1 сек (работает в обоих режимах)
         var sx = 0, sy = 0, dx = 0, active = false, isHoriz = null;
         function clearPress() {
           if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
-          if (activeCard) { activeCard.classList.remove("is-pressing"); activeCard = null; }
+          if (activeEl) { activeEl.classList.remove("is-pressing"); activeEl = null; }
         }
 
-        function animateWeekChange(direction) {
+        function animatePeriodChange(direction) {
           if (isAnimating) return;
-          var targetMonday = addDays(currentMonday, direction === "next" ? 7 : -7);
-          if (direction === "next" && currentMonday >= MAX_MONDAY) return;
-          if (direction === "prev" && currentMonday <= MIN_MONDAY) return;
+          if (viewMode === "week") {
+            if (direction === "next" && currentMonday >= MAX_MONDAY) return;
+            if (direction === "prev" && currentMonday <= MIN_MONDAY) return;
+          } else {
+            if (direction === "next" && currentMonth >= 11) return;
+            if (direction === "prev" && currentMonth <= 0) return;
+          }
 
           isAnimating = true;
           var outX = direction === "next" ? "-28px" : "28px";
           var inX = direction === "next" ? "28px" : "-28px";
 
-          daysList.classList.remove("is-swiping");
-          daysList.style.transition = "transform 0.14s ease-in, opacity 0.14s ease-in";
-          daysList.style.transform = "translateX(" + outX + ")";
-          daysList.style.opacity = "0";
+          container.classList.remove("is-swiping");
+          container.style.transition = "transform 0.14s ease-in, opacity 0.14s ease-in";
+          container.style.transform = "translateX(" + outX + ")";
+          container.style.opacity = "0";
 
           setTimeout(function () {
-            currentMonday = targetMonday;
+            if (viewMode === "week") {
+              currentMonday = addDays(currentMonday, direction === "next" ? 7 : -7);
+            } else {
+              currentMonth += (direction === "next" ? 1 : -1);
+            }
             highlightedISO = null;
             render();
 
-            daysList.style.transition = "none";
-            daysList.style.transform = "translateX(" + inX + ")";
-            daysList.style.opacity = "0";
+            container.style.transition = "none";
+            container.style.transform = "translateX(" + inX + ")";
+            container.style.opacity = "0";
 
             requestAnimationFrame(function () {
               requestAnimationFrame(function () {
-                daysList.style.transition = "transform 0.18s ease-out, opacity 0.18s ease-out";
-                daysList.style.transform = "translateX(0)";
-                daysList.style.opacity = "1";
+                container.style.transition = "transform 0.18s ease-out, opacity 0.18s ease-out";
+                container.style.transform = "translateX(0)";
+                container.style.opacity = "1";
 
                 setTimeout(function () {
-                  daysList.style.transition = "";
-                  daysList.style.transform = "";
-                  daysList.style.opacity = "";
+                  container.style.transition = "";
+                  container.style.transform = "";
+                  container.style.opacity = "";
                   isAnimating = false;
                 }, 180);
               });
@@ -1429,24 +1721,25 @@ if ('serviceWorker' in navigator) {
           }, 140);
         }
 
-        daysList.addEventListener("touchstart", function (e) {
+        container.addEventListener("touchstart", function (e) {
           if (isAnimating || e.touches.length !== 1) return;
           sx = e.touches[0].clientX;
           sy = e.touches[0].clientY;
-          dx = 0; isHoriz = null; active = true;
+          dx = 0; isHoriz = null; active = true; longPressed = false;
           clearPress();
-          var card = e.target.closest(".day-card");
-          if (card && card.dataset.iso) {
-            activeCard = card;
-            card.classList.add("is-pressing");
-            var iso = card.dataset.iso;
+          var targetEl = e.target.closest(".day-card, .month-tile");
+          if (targetEl && targetEl.dataset.iso) {
+            activeEl = targetEl;
+            targetEl.classList.add("is-pressing");
+            var iso = targetEl.dataset.iso;
             longPressTimer = setTimeout(function () {
+              longPressed = true;
               clearPress(); active = false; openEdit(iso);
             }, 1000);
           }
         }, { passive: true });
 
-        daysList.addEventListener("touchmove", function (e) {
+        container.addEventListener("touchmove", function (e) {
           if (!active || isAnimating || e.touches.length !== 1) return;
           var mx = e.touches[0].clientX - sx;
           var my = e.touches[0].clientY - sy;
@@ -1454,9 +1747,9 @@ if ('serviceWorker' in navigator) {
           if (isHoriz === null && (Math.abs(mx) > 10 || Math.abs(my) > 10)) isHoriz = Math.abs(mx) > Math.abs(my);
           if (isHoriz) {
             dx = mx;
-            daysList.classList.add("is-swiping");
-            daysList.style.transition = "none";
-            daysList.style.transform = "translateX(" + Math.max(-48, Math.min(48, dx * 0.35)) + "px)";
+            container.classList.add("is-swiping");
+            container.style.transition = "none";
+            container.style.transform = "translateX(" + Math.max(-48, Math.min(48, dx * 0.35)) + "px)";
           }
         }, { passive: true });
 
@@ -1464,31 +1757,35 @@ if ('serviceWorker' in navigator) {
           clearPress();
           if (!active) return;
           active = false;
-          daysList.classList.remove("is-swiping");
+          container.classList.remove("is-swiping");
 
           if (isHoriz) {
-            if (dx < -55 && currentMonday < MAX_MONDAY) {
-              animateWeekChange("next");
-              return;
+            if (dx < -55) {
+              if ((viewMode === "week" && currentMonday < MAX_MONDAY) || (viewMode === "month" && currentMonth < 11)) {
+                animatePeriodChange("next");
+                return;
+              }
             }
-            if (dx > 55 && currentMonday > MIN_MONDAY) {
-              animateWeekChange("prev");
-              return;
+            if (dx > 55) {
+              if ((viewMode === "week" && currentMonday > MIN_MONDAY) || (viewMode === "month" && currentMonth > 0)) {
+                animatePeriodChange("prev");
+                return;
+              }
             }
           }
 
-          daysList.style.transition = "transform 0.16s ease-out";
-          daysList.style.transform = "translateX(0)";
+          container.style.transition = "transform 0.16s ease-out";
+          container.style.transform = "translateX(0)";
           setTimeout(function () {
             if (!isAnimating) {
-              daysList.style.transition = "";
-              daysList.style.transform = "";
+              container.style.transition = "";
+              container.style.transform = "";
             }
           }, 160);
         }
 
-        daysList.addEventListener("touchend", endSwipe);
-        daysList.addEventListener("touchcancel", endSwipe);
+        container.addEventListener("touchend", endSwipe);
+        container.addEventListener("touchcancel", endSwipe);
       }
 
       document.addEventListener("DOMContentLoaded", function () {
@@ -1496,6 +1793,12 @@ if ('serviceWorker' in navigator) {
         bindEvents();
         render();
         scheduleMidnight();
+
+        if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+          window.addEventListener("load", function () {
+            navigator.serviceWorker.register("./sw.js").catch(function () {});
+          });
+        }
       });
     })();
   </script>
