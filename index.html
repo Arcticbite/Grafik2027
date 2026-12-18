@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>График смен A. Malyshko 2027</title>
+  <style>
+    /* Основные цветовые переменные тёмной темы */
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #263449;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --accent-white: #e2e8f0;
+      --accent-blue: #3b82f6;
+      --accent-red: #ef4444;
+      --accent-orange: #f97316;
+      --accent-green: #22c55e;
+      --accent-purple: #a855f7;
+      --accent-yellow: #eab308;
+      --accent-primary: #38bdf8;
+
+      --radius: 14px;
+      --radius-sm: 10px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.35;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: calc(12px + var(--safe-top)) 14px calc(24px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Шапка */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 2px;
+    }
+
+    .header-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .header-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header-subtitle {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      font-size: 1.25rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+      background-color: var(--surface-hover);
+      border-color: var(--accent-primary);
+    }
+
+    /* Навигация по неделям */
+    .week-nav {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nav-btn {
+      height: 44px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .nav-btn:active:not(:disabled) {
+      transform: scale(0.96);
+      background-color: var(--surface-hover);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .nav-btn-center {
+      padding: 0 12px;
+      color: var(--accent-primary);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    /* Список 7 карточек дней */
+    .days-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      touch-action: pan-y;
+      will-change: transform, opacity;
+      transition: transform 0.18s ease-out, opacity 0.18s ease-out;
+    }
+
+    .days-list.is-swiping {
+      transition: none;
+    }
+
+    .day-card {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      transition: border-color 0.15s ease, transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .day-card.is-pressing {
+      transform: scale(0.98);
+      border-color: var(--accent-primary);
+      background-color: #243349;
+    }
+
+    .day-card.is-selected {
+      border-color: var(--accent-primary);
+      background-color: #25334a;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+    }
+
+    .day-card.is-outside {
+      opacity: 0.42;
+    }
+
+    /* Левый цветовой флажок — ровно 15% ширины */
+    .day-flag {
+      width: 15%;
+      flex-shrink: 0;
+      background-color: var(--card-accent, var(--accent-white));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Зелёная галочка для отработанной смены */
+    .done-check {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: rgba(15, 23, 42, 0.85);
+      border: 2px solid #22c55e;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .done-check svg {
+      width: 16px;
+      height: 16px;
+      stroke: #4ade80;
+      fill: none;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Основное содержимое карточки */
+    .day-content {
+      width: 85%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      min-width: 0;
+    }
+
+    .day-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .day-date-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .day-weekday {
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--card-accent, var(--text-muted));
+      line-height: 1.1;
+    }
+
+    .day-date {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .day-status {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .day-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background-color: rgba(255, 255, 255, 0.06);
+      color: var(--card-accent, var(--text-muted));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .badge-selected {
+      color: #08121a;
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+    }
+
+    .badge-edited {
+      color: #fde68a;
+      background-color: rgba(234, 179, 8, 0.16);
+      border-color: rgba(234, 179, 8, 0.45);
+    }
+
+    .day-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+      flex-shrink: 0;
+      gap: 4px;
+    }
+
+    .day-time {
+      font-size: 0.98rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .day-time.is-off {
+      color: var(--text-dim);
+      font-weight: 500;
+      font-size: 0.88rem;
+    }
+
+    .day-hours {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      background-color: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .day-hours.is-custom {
+      color: #fde68a;
+      background-color: rgba(234, 179, 8, 0.14);
+      border-color: rgba(234, 179, 8, 0.4);
+    }
+
+    /* Модальные окна */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(2, 6, 23, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .date-text-input {
+      width: 100%;
+      height: 52px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #475569;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-align: center;
+      outline: none;
+    }
+
+    .date-text-input:focus {
+      border-color: var(--accent-primary);
+    }
+
+    .modal-error {
+      min-height: 1.2em;
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: var(--accent-red);
+      text-align: center;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      height: 46px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #082f49;
+      font-weight: 700;
+    }
+
+    .btn-reset {
+      width: 100%;
+      height: 42px;
+      background: transparent;
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-reset[hidden] {
+      display: none;
+    }
+
+    /* Редактор смены */
+    .shift-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .shift-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .shift-option.is-active {
+      border-color: var(--accent-primary);
+      background-color: rgba(56, 189, 248, 0.14);
+    }
+
+    .hours-section.is-disabled {
+      opacity: 0.38;
+      pointer-events: none;
+    }
+
+    .hours-stepper {
+      display: grid;
+      grid-template-columns: 50px 1fr 50px;
+      gap: 10px;
+    }
+
+    .step-btn {
+      height: 46px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 1.4rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hours-input {
+      height: 46px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #475569;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+
+    /* Статистика */
+    .stats-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .stats-tab {
+      height: 40px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .stats-tab.is-active {
+      background-color: var(--surface-hover);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .stats-mode-tab.is-active[data-mode="fact"] {
+      background-color: var(--accent-green);
+      color: #052e16;
+    }
+
+    .stats-mode-tab.is-active[data-mode="plan"] {
+      background-color: var(--accent-primary);
+      color: #082f49;
+    }
+
+    .stats-period-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stats-period-label {
+      flex: 1;
+      text-align: center;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .stats-nav-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .stats-nav-btn[hidden] {
+      display: none;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .stat-value.is-hours {
+      color: var(--accent-primary);
+    }
+
+    .stat-value.is-off {
+      color: #4ade80;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .stats-note {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      padding-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="header-info">
+        <h1 class="header-title">График 2027</h1>
+        <p class="header-subtitle" id="weekRangeText">04.01 – 10.01</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="openStatsBtn" aria-label="Статистика" title="Статистика">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="openCalendarBtn" aria-label="Перейти к дате" title="Перейти к дате">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="week-nav" aria-label="Навигация по неделям">
+      <button type="button" class="nav-btn" id="prevWeekBtn">← Пред. неделя</button>
+      <button type="button" class="nav-btn nav-btn-center" id="todayWeekBtn">Сегодня / Старт</button>
+      <button type="button" class="nav-btn" id="nextWeekBtn">След. неделя →</button>
+    </nav>
+
+    <section class="days-list" id="daysList"></section>
+
+    <p class="footer-note">A. Malyshko · Офлайн-хранилище · Свайп / зажатие 1 сек</p>
+  </main>
+
+  <!-- Модальное окно: Перейти к дате -->
+  <div class="modal-backdrop" id="calendarModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">Перейти к дате</h2>
+        <button type="button" class="modal-close" id="closeCalendarBtn" aria-label="Закрыть">×</button>
+      </div>
+      <div>
+        <label class="field-label" for="dateInput">Введите дату 2027 года (например, 12082027):</label>
+        <input type="text" id="dateInput" class="date-text-input" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10" autocomplete="off" />
+        <div class="modal-error" id="modalError"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="cancelCalendarBtn">Отмена</button>
+        <button type="button" class="btn btn-primary" id="applyDateBtn">Открыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Редактировать смену -->
+  <div class="modal-backdrop" id="editShiftModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="editModalTitle">Редактировать смену</h2>
+        <button type="button" class="modal-close" id="closeEditBtn" aria-label="Закрыть">×</button>
+      </div>
+      <div class="shift-options" id="shiftOptions">
+        <button type="button" class="shift-option" data-shift-type="shift1">
+          <span>Смена 1</span><span>06:00–14:00</span>
+        </button>
+        <button type="button" class="shift-option" data-shift-type="shift2">
+          <span>Смена 2</span><span>14:00–22:00</span>
+        </button>
+        <button type="button" class="shift-option" data-shift-type="off">
+          <span>Выходной</span><span>0 ч</span>
+        </button>
+      </div>
+      <div class="hours-section" id="hoursSection">
+        <label class="field-label" for="hoursInput">Количество часов</label>
+        <div class="hours-stepper">
+          <button type="button" class="step-btn" id="hoursMinusBtn" aria-label="Меньше">−</button>
+          <input type="number" id="hoursInput" class="hours-input" min="0" max="24" step="0.5" value="8" inputmode="decimal" />
+          <button type="button" class="step-btn" id="hoursPlusBtn" aria-label="Больше">+</button>
+        </div>
+      </div>
+      <button type="button" class="btn-reset" id="resetShiftBtn" hidden>Сбросить к исходному</button>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="cancelEditBtn">Отмена</button>
+        <button type="button" class="btn btn-primary" id="saveEditBtn">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Статистика -->
+  <div class="modal-backdrop" id="statsModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">Статистика</h2>
+        <button type="button" class="modal-close" id="closeStatsBtn" aria-label="Закрыть">×</button>
+      </div>
+      <div class="stats-tabs">
+        <button type="button" class="stats-tab stats-mode-tab is-active" id="statsModeFact" data-mode="fact">Факт</button>
+        <button type="button" class="stats-tab stats-mode-tab" id="statsModePlan" data-mode="plan">План</button>
+      </div>
+      <div class="stats-tabs">
+        <button type="button" class="stats-tab is-active" id="statsTabWeek">Неделя</button>
+        <button type="button" class="stats-tab" id="statsTabMonth">Месяц</button>
+      </div>
+      <div class="stats-period-row">
+        <button type="button" class="stats-nav-btn" id="statsPrevMonthBtn" hidden>←</button>
+        <div class="stats-period-label" id="statsPeriodLabel">04.01 – 10.01</div>
+        <button type="button" class="stats-nav-btn" id="statsNextMonthBtn" hidden>→</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-value is-hours" id="statHours">0</span>
+          <span class="stat-label">Отработано часов</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value is-off" id="statOff">0</span>
+          <span class="stat-label">Выходных дней</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value" id="statS1">0</span>
+          <span class="stat-label">Смен 1</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value" id="statS2">0</span>
+          <span class="stat-label">Смен 2</span>
+        </div>
+      </div>
+      <div class="stats-note" id="statsEmptyNote" hidden>Отработанных смен пока нет</div>
+      <button type="button" class="btn btn-primary" id="okStatsBtn">Закрыть</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* === 1. КОНСТАНТЫ И СПИСКИ ДАННЫХ (verified_2027.json) === */
+      var STORAGE_KEY = "grafik_malyshko_2027_v10";
+      var OVERRIDES_KEY = "grafik_malyshko_2027_overrides_v10";
+      var YEAR = 2027;
+      var MIN_DATE = "2027-01-01";
+      var MAX_DATE = "2027-12-31";
+      var DEFAULT_START = "2027-01-04";
+      var MIN_MONDAY = "2026-12-28";
+      var MAX_MONDAY = "2027-12-27";
+
+      var WEEKDAYS = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+      var MONTHS = [
+        "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+        "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+      ];
+
+      // Праздники (Зелёный, без смены, 13 дат)
+      var HOLIDAYS = {
+        "2027-01-01": 1, "2027-01-06": 1, "2027-03-28": 1, "2027-03-29": 1,
+        "2027-05-01": 1, "2027-05-03": 1, "2027-05-27": 1, "2027-08-15": 1,
+        "2027-11-01": 1, "2027-11-11": 1, "2027-12-24": 1, "2027-12-25": 1,
+        "2027-12-26": 1
+      };
+
+      // Рабочие субботы (Синий, Смена 1, 8 дат)
+      var WORKING_SATURDAYS = {
+        "2027-04-17": 1, "2027-05-15": 1, "2027-06-26": 1, "2027-07-24": 1,
+        "2027-08-07": 1, "2027-09-04": 1, "2027-10-16": 1, "2027-11-13": 1
+      };
+
+      // Рабочие воскресенья (Красный, Смена 1, 13 дат)
+      var WORKING_SUNDAYS = {
+        "2027-01-17": 1, "2027-01-31": 1, "2027-02-14": 1, "2027-02-28": 1,
+        "2027-03-14": 1, "2027-04-25": 1, "2027-06-06": 1, "2027-07-04": 1,
+        "2027-09-12": 1, "2027-10-24": 1, "2027-11-21": 1, "2027-12-05": 1,
+        "2027-12-19": 1
+      };
+
+      // Плановые выходные (Оранжевый, без смены, 21 дата)
+      var PLANNED_OFF = {
+        "2027-01-13": 1, "2027-01-27": 1, "2027-02-10": 1, "2027-02-24": 1,
+        "2027-03-10": 1, "2027-04-07": 1, "2027-04-21": 1, "2027-05-05": 1,
+        "2027-05-19": 1, "2027-06-02": 1, "2027-06-16": 1, "2027-07-14": 1,
+        "2027-07-28": 1, "2027-09-08": 1, "2027-09-22": 1, "2027-10-06": 1,
+        "2027-10-20": 1, "2027-11-04": 1, "2027-11-17": 1, "2027-12-01": 1,
+        "2027-12-15": 1
+      };
+
+      var SPECIAL = {
+        "2027-05-02": { title: "Выходной", time: "", hours: 0, color: "yellow", badge: "Выходной" },
+        "2027-05-28": { title: "Выходной", time: "", hours: 0, color: "purple", badge: "За праздник в ВС" },
+        "2027-08-11": { title: "Смена 2", time: "14:00–22:00", hours: 8, color: "orange", badge: "Рабочий день" },
+        "2027-12-31": { title: "Выходной", time: "", hours: 0, color: "purple", badge: "За праздник в ВС" }
+      };
+
+      var COLOR_CSS = {
+        white: "var(--accent-white)",
+        blue: "var(--accent-blue)",
+        red: "var(--accent-red)",
+        orange: "var(--accent-orange)",
+        green: "var(--accent-green)",
+        purple: "var(--accent-purple)",
+        yellow: "var(--accent-yellow)"
+      };
+
+      /* === 2. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ДАТ === */
+      function parseISO(iso) {
+        var p = iso.split("-");
+        return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      }
+
+      function toISO(dt) {
+        var y = dt.getFullYear();
+        var m = String(dt.getMonth() + 1).padStart(2, "0");
+        var d = String(dt.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + d;
+      }
+
+      function addDays(iso, n) {
+        var dt = parseISO(iso);
+        dt.setDate(dt.getDate() + n);
+        return toISO(dt);
+      }
+
+      function diffDays(isoA, isoB) {
+        var a = parseISO(isoA);
+        var b = parseISO(isoB);
+        return Math.round((Date.UTC(a.getFullYear(), a.getMonth(), a.getDate()) - Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())) / 86400000);
+      }
+
+      function getMonday(iso) {
+        var dt = parseISO(iso);
+        var dow = dt.getDay();
+        dt.setDate(dt.getDate() + (dow === 0 ? -6 : 1 - dow));
+        return toISO(dt);
+      }
+
+      function fmtDDMM(iso) {
+        var p = iso.split("-");
+        return p[2] + "." + p[1];
+      }
+
+      /* === 3. ГЕНЕРАЦИЯ И БЕЗОПАСНОЕ ХРАНЕНИЕ === */
+      function buildSchedule() {
+        var list = [];
+        var cursor = MIN_DATE;
+        while (cursor <= MAX_DATE) {
+          var dt = parseISO(cursor);
+          var dow = dt.getDay();
+          var weekIdx = Math.floor(diffDays(cursor, DEFAULT_START) / 7);
+          var isShift1Week = ((weekIdx % 2) + 2) % 2 === 0;
+
+          var rec = {
+            date: cursor,
+            weekday: WEEKDAYS[dow],
+            title: "Выходной",
+            time: "",
+            hours: 0,
+            color: "white",
+            badge: "Выходной"
+          };
+
+          if (HOLIDAYS[cursor]) {
+            rec.title = "Праздник";
+            rec.color = "green";
+            rec.badge = "Праздник";
+          } else if (SPECIAL[cursor]) {
+            var sp = SPECIAL[cursor];
+            rec.title = sp.title;
+            rec.time = sp.time;
+            rec.hours = sp.hours;
+            rec.color = sp.color;
+            rec.badge = sp.badge;
+          } else if (PLANNED_OFF[cursor]) {
+            rec.title = "Выходной";
+            rec.color = "orange";
+            rec.badge = "Плановый выходной";
+          } else if (dow === 0) {
+            rec.color = "red";
+            if (WORKING_SUNDAYS[cursor]) {
+              rec.title = "Смена 1";
+              rec.time = "06:00–14:00";
+              rec.hours = 8;
+              rec.badge = "Рабочее воскресенье";
+            } else {
+              rec.badge = "Воскресенье";
+            }
+          } else if (dow === 6) {
+            rec.color = "blue";
+            if (WORKING_SATURDAYS[cursor]) {
+              rec.title = "Смена 1";
+              rec.time = "06:00–14:00";
+              rec.hours = 8;
+              rec.badge = "Рабочая суббота";
+            } else {
+              rec.badge = "Суббота";
+            }
+          } else if (isShift1Week) {
+            rec.title = "Смена 1";
+            rec.time = "06:00–14:00";
+            rec.hours = 8;
+            rec.badge = "Рабочий день";
+          } else {
+            rec.title = "Смена 2";
+            rec.time = "14:00–22:00";
+            rec.hours = 8;
+            rec.badge = "Рабочий день";
+          }
+
+          list.push(rec);
+          cursor = addDays(cursor, 1);
+        }
+        return list;
+      }
+
+      function safeReadJSON(key) {
+        try {
+          var raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function safeWriteJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {}
+      }
+
+      var scheduleMap = {};
+      var overrides = {};
+      var todayISO = toISO(new Date());
+      var currentMonday = getMonday(todayISO >= MIN_DATE && todayISO <= MAX_DATE ? todayISO : DEFAULT_START);
+      var highlightedISO = null;
+      var editingISO = null;
+      var editingType = "shift1";
+      var statsMode = "fact";
+      var statsPeriod = "week";
+      var statsMonth = 0;
+      var longPressTimer = null;
+      var activeCard = null;
+      var midnightTimer = null;
+      var isAnimating = false;
+      function initData() {
+        var cached = safeReadJSON(STORAGE_KEY);
+        if (!Array.isArray(cached) || cached.length !== 365) {
+          cached = buildSchedule();
+          safeWriteJSON(STORAGE_KEY, cached);
+        }
+        for (var i = 0; i < cached.length; i++) {
+          scheduleMap[cached[i].date] = cached[i];
+        }
+        var ov = safeReadJSON(OVERRIDES_KEY);
+        if (ov && typeof ov === "object" && !Array.isArray(ov)) {
+          overrides = ov;
+        }
+      }
+
+      function getDay(iso) {
+        var base = scheduleMap[iso];
+        if (!base) return null;
+        var ov = overrides[iso];
+        if (!ov) return Object.assign({}, base, { isEdited: false });
+        return Object.assign({}, base, ov, { isEdited: true });
+      }
+
+      function formatHours(h) {
+        var n = Number(h);
+        if (!isFinite(n) || n <= 0) return "0 ч";
+        return (Math.round(n * 10) / 10) + " ч";
+      }
+
+      /* === 4. ОТРИСОВКА === */
+      function render() {
+        var weekRangeText = document.getElementById("weekRangeText");
+        var daysList = document.getElementById("daysList");
+        var prevBtn = document.getElementById("prevWeekBtn");
+        var nextBtn = document.getElementById("nextWeekBtn");
+
+        weekRangeText.textContent = fmtDDMM(currentMonday) + " – " + fmtDDMM(addDays(currentMonday, 6));
+        prevBtn.disabled = currentMonday <= MIN_MONDAY;
+        nextBtn.disabled = currentMonday >= MAX_MONDAY;
+
+        var frag = document.createDocumentFragment();
+        for (var i = 0; i < 7; i++) {
+          var iso = addDays(currentMonday, i);
+          var item = getDay(iso);
+          var card = document.createElement("article");
+          card.className = "day-card";
+
+          if (!item) {
+            var dt = parseISO(iso);
+            card.classList.add("is-outside");
+            card.style.setProperty("--card-accent", "#475569");
+            card.innerHTML =
+              '<div class="day-flag"></div>' +
+              '<div class="day-content">' +
+                '<div class="day-left">' +
+                  '<div class="day-date-row">' +
+                    '<span class="day-weekday">' + WEEKDAYS[dt.getDay()] + '</span>' +
+                    '<span class="day-date">' + fmtDDMM(iso) + '</span>' +
+                  '</div>' +
+                  '<div class="day-status">Вне 2027 года</div>' +
+                '</div>' +
+                '<div class="day-right"><span class="day-time is-off">—</span></div>' +
+              '</div>';
+            frag.appendChild(card);
+            continue;
+          }
+
+          card.dataset.iso = iso;
+          card.style.setProperty("--card-accent", COLOR_CSS[item.color] || "var(--accent-white)");
+          if (iso === highlightedISO) card.classList.add("is-selected");
+
+          var isWork = item.title === "Смена 1" || item.title === "Смена 2";
+          var isDone = isWork && iso < todayISO;
+          var checkHtml = isDone
+            ? '<span class="done-check" title="Смена отработана"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span>'
+            : "";
+
+          var badgesHtml = '<span class="badge">' + item.badge + '</span>';
+          if (item.isEdited) badgesHtml += '<span class="badge badge-edited">Изм.</span>';
+          if (iso === highlightedISO) badgesHtml += '<span class="badge badge-selected">Выбрано</span>';
+
+          var rightHtml = '<span class="day-time is-off">Выходной</span>';
+          if (item.time) {
+            var hrs = typeof item.hours === "number" ? item.hours : 8;
+            var hrsCls = hrs !== 8 ? "day-hours is-custom" : "day-hours";
+            rightHtml = '<span class="day-time">' + item.time + '</span><span class="' + hrsCls + '">' + formatHours(hrs) + '</span>';
+          }
+
+          card.innerHTML =
+            '<div class="day-flag">' + checkHtml + '</div>' +
+            '<div class="day-content">' +
+              '<div class="day-left">' +
+                '<div class="day-date-row">' +
+                  '<span class="day-weekday">' + item.weekday + '</span>' +
+                  '<span class="day-date">' + fmtDDMM(iso) + '</span>' +
+                '</div>' +
+                '<div class="day-status">' + item.title + '</div>' +
+                '<div class="day-badges">' + badgesHtml + '</div>' +
+              '</div>' +
+              '<div class="day-right">' + rightHtml + '</div>' +
+            '</div>';
+
+          frag.appendChild(card);
+        }
+
+        daysList.innerHTML = "";
+        daysList.appendChild(frag);
+      }
+
+      function renderStats() {
+        var isFact = statsMode === "fact";
+        var isWeek = statsPeriod === "week";
+
+        document.getElementById("statsModeFact").classList.toggle("is-active", isFact);
+        document.getElementById("statsModePlan").classList.toggle("is-active", !isFact);
+        document.getElementById("statsTabWeek").classList.toggle("is-active", isWeek);
+        document.getElementById("statsTabMonth").classList.toggle("is-active", !isWeek);
+
+        var prevM = document.getElementById("statsPrevMonthBtn");
+        var nextM = document.getElementById("statsNextMonthBtn");
+        prevM.hidden = isWeek;
+        nextM.hidden = isWeek;
+
+        var totalHours = 0, offDays = 0, s1 = 0, s2 = 0;
+
+        function addDay(iso) {
+          var item = getDay(iso);
+          if (!item) return;
+          if (isFact && iso >= todayISO) return;
+          if (item.title === "Смена 1") {
+            s1++;
+            totalHours += (typeof item.hours === "number" ? item.hours : 8);
+          } else if (item.title === "Смена 2") {
+            s2++;
+            totalHours += (typeof item.hours === "number" ? item.hours : 8);
+          } else {
+            offDays++;
+          }
+        }
+
+        var labelEl = document.getElementById("statsPeriodLabel");
+        if (isWeek) {
+          labelEl.textContent = fmtDDMM(currentMonday) + " – " + fmtDDMM(addDays(currentMonday, 6));
+          for (var i = 0; i < 7; i++) addDay(addDays(currentMonday, i));
+        } else {
+          labelEl.textContent = MONTHS[statsMonth] + " " + YEAR;
+          prevM.disabled = statsMonth <= 0;
+          nextM.disabled = statsMonth >= 11;
+          var prefix = YEAR + "-" + String(statsMonth + 1).padStart(2, "0") + "-";
+          var daysCount = new Date(YEAR, statsMonth + 1, 0).getDate();
+          for (var d = 1; d <= daysCount; d++) addDay(prefix + String(d).padStart(2, "0"));
+        }
+
+        document.getElementById("statHours").textContent = String(Math.round(totalHours * 10) / 10);
+        document.getElementById("statOff").textContent = String(offDays);
+        document.getElementById("statS1").textContent = String(s1);
+        document.getElementById("statS2").textContent = String(s2);
+        document.getElementById("statsEmptyNote").hidden = !(isFact && (s1 + s2) === 0);
+      }
+
+      /* === 5. МОДАЛЬНЫЕ ОКНА === */
+      function openModal(id) {
+        document.getElementById(id).classList.add("is-open");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("is-open");
+      }
+
+      function updateEditUI() {
+        var btns = document.querySelectorAll("#shiftOptions .shift-option");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle("is-active", btns[i].dataset.shiftType === editingType);
+        }
+        var hs = document.getElementById("hoursSection");
+        var hi = document.getElementById("hoursInput");
+        if (editingType === "off") {
+          hs.classList.add("is-disabled");
+          hi.disabled = true;
+          hi.value = "0";
+        } else {
+          hs.classList.remove("is-disabled");
+          hi.disabled = false;
+          if (!Number(hi.value) || Number(hi.value) <= 0) hi.value = "8";
+        }
+      }
+
+      function openEdit(iso) {
+        var item = getDay(iso);
+        if (!item) return;
+        editingISO = iso;
+        document.getElementById("editModalTitle").textContent = item.weekday.toUpperCase() + " " + fmtDDMM(iso) + "." + YEAR;
+        if (item.title === "Смена 1") {
+          editingType = "shift1";
+          document.getElementById("hoursInput").value = String(item.hours || 8);
+        } else if (item.title === "Смена 2") {
+          editingType = "shift2";
+          document.getElementById("hoursInput").value = String(item.hours || 8);
+        } else {
+          editingType = "off";
+          document.getElementById("hoursInput").value = "0";
+        }
+        document.getElementById("resetShiftBtn").hidden = !overrides[iso];
+        updateEditUI();
+        openModal("editShiftModal");
+      }
+
+      function scheduleMidnight() {
+        if (midnightTimer) clearTimeout(midnightTimer);
+        var now = new Date();
+        var next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+        midnightTimer = setTimeout(function () {
+          todayISO = toISO(new Date());
+          render();
+          if (document.getElementById("statsModal").classList.contains("is-open")) renderStats();
+          scheduleMidnight();
+        }, Math.max(1000, next.getTime() - now.getTime()));
+      }
+
+      /* === 6. ИНИЦИАЛИЗАЦИЯ И СОБЫТИЯ === */
+      function bindEvents() {
+        var daysList = document.getElementById("daysList");
+
+        document.getElementById("prevWeekBtn").addEventListener("click", function () {
+          if (currentMonday > MIN_MONDAY) {
+            currentMonday = addDays(currentMonday, -7);
+            highlightedISO = null;
+            render();
+          }
+        });
+
+        document.getElementById("nextWeekBtn").addEventListener("click", function () {
+          if (currentMonday < MAX_MONDAY) {
+            currentMonday = addDays(currentMonday, 7);
+            highlightedISO = null;
+            render();
+          }
+        });
+
+        document.getElementById("todayWeekBtn").addEventListener("click", function () {
+          var t = toISO(new Date());
+          currentMonday = getMonday(t >= MIN_DATE && t <= MAX_DATE ? t : DEFAULT_START);
+          highlightedISO = null;
+          render();
+        });
+
+        // Календарь (ручной ввод ДД.ММ.ГГГГ)
+        var dateInput = document.getElementById("dateInput");
+        var modalError = document.getElementById("modalError");
+
+        document.getElementById("openCalendarBtn").addEventListener("click", function () {
+          modalError.textContent = "";
+          dateInput.value = "";
+          openModal("calendarModal");
+          setTimeout(function () { dateInput.focus(); }, 60);
+        });
+        document.getElementById("closeCalendarBtn").addEventListener("click", function () { closeModal("calendarModal"); });
+        document.getElementById("cancelCalendarBtn").addEventListener("click", function () { closeModal("calendarModal"); });
+
+        dateInput.addEventListener("input", function () {
+          modalError.textContent = "";
+          var digits = dateInput.value.replace(/\D/g, "").slice(0, 8);
+          if (digits.length <= 2) dateInput.value = digits;
+          else if (digits.length <= 4) dateInput.value = digits.slice(0, 2) + "." + digits.slice(2);
+          else dateInput.value = digits.slice(0, 2) + "." + digits.slice(2, 4) + "." + digits.slice(4);
+        });
+
+        function applyDate() {
+          var digits = dateInput.value.replace(/\D/g, "");
+          if (digits.length !== 8) {
+            modalError.textContent = "Введите дату в формате ДД.ММ.ГГГГ";
+            return;
+          }
+          var d = Number(digits.slice(0, 2));
+          var m = Number(digits.slice(2, 4));
+          var y = Number(digits.slice(4, 8));
+          if (y !== YEAR) {
+            modalError.textContent = "Доступен только 2027 год";
+            return;
+          }
+          var dt = new Date(y, m - 1, d);
+          if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) {
+            modalError.textContent = "Некорректная дата";
+            return;
+          }
+          var iso = toISO(dt);
+          currentMonday = getMonday(iso);
+          highlightedISO = iso;
+          closeModal("calendarModal");
+          render();
+        }
+
+        document.getElementById("applyDateBtn").addEventListener("click", applyDate);
+        dateInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); applyDate(); }
+        });
+
+        // Статистика
+        document.getElementById("openStatsBtn").addEventListener("click", function () {
+          statsMode = "fact";
+          var dt = parseISO(currentMonday);
+          statsMonth = dt.getFullYear() === YEAR ? dt.getMonth() : 0;
+          renderStats();
+          openModal("statsModal");
+        });
+        document.getElementById("closeStatsBtn").addEventListener("click", function () { closeModal("statsModal"); });
+        document.getElementById("okStatsBtn").addEventListener("click", function () { closeModal("statsModal"); });
+        document.getElementById("statsModeFact").addEventListener("click", function () { statsMode = "fact"; renderStats(); });
+        document.getElementById("statsModePlan").addEventListener("click", function () { statsMode = "plan"; renderStats(); });
+        document.getElementById("statsTabWeek").addEventListener("click", function () { statsPeriod = "week"; renderStats(); });
+        document.getElementById("statsTabMonth").addEventListener("click", function () { statsPeriod = "month"; renderStats(); });
+        document.getElementById("statsPrevMonthBtn").addEventListener("click", function () { if (statsMonth > 0) { statsMonth--; renderStats(); } });
+        document.getElementById("statsNextMonthBtn").addEventListener("click", function () { if (statsMonth < 11) { statsMonth++; renderStats(); } });
+
+        // Редактор смены
+        document.getElementById("closeEditBtn").addEventListener("click", function () { closeModal("editShiftModal"); });
+        document.getElementById("cancelEditBtn").addEventListener("click", function () { closeModal("editShiftModal"); });
+        document.getElementById("shiftOptions").addEventListener("click", function (e) {
+          var btn = e.target.closest(".shift-option");
+          if (!btn) return;
+          editingType = btn.dataset.shiftType;
+          updateEditUI();
+        });
+        document.getElementById("hoursMinusBtn").addEventListener("click", function () {
+          var hi = document.getElementById("hoursInput");
+          var v = Math.max(0.5, (Number(hi.value) || 8) - 0.5);
+          hi.value = String(v);
+        });
+        document.getElementById("hoursPlusBtn").addEventListener("click", function () {
+          var hi = document.getElementById("hoursInput");
+          var v = Math.min(24, (Number(hi.value) || 8) + 0.5);
+          hi.value = String(v);
+        });
+        document.getElementById("saveEditBtn").addEventListener("click", function () {
+          if (!editingISO) return;
+          var base = scheduleMap[editingISO];
+          if (editingType === "off") {
+            overrides[editingISO] = { title: "Выходной", time: "", hours: 0, color: "orange", badge: "Выходной" };
+          } else {
+            var h = Number(document.getElementById("hoursInput").value);
+            if (!isFinite(h) || h <= 0) h = 8;
+            if (h > 24) h = 24;
+            h = Math.round(h * 2) / 2;
+            overrides[editingISO] = editingType === "shift1"
+              ? { title: "Смена 1", time: "06:00–14:00", hours: h, color: (base.color === "blue" || base.color === "red") ? base.color : "white", badge: "Рабочий день" }
+              : { title: "Смена 2", time: "14:00–22:00", hours: h, color: "white", badge: "Рабочий день" };
+          }
+          safeWriteJSON(OVERRIDES_KEY, overrides);
+          closeModal("editShiftModal");
+          render();
+        });
+        document.getElementById("resetShiftBtn").addEventListener("click", function () {
+          if (!editingISO) return;
+          delete overrides[editingISO];
+          safeWriteJSON(OVERRIDES_KEY, overrides);
+          closeModal("editShiftModal");
+          render();
+        });
+
+        // Закрытие по клику на фон
+        ["calendarModal", "editShiftModal", "statsModal"].forEach(function (id) {
+          var el = document.getElementById(id);
+          el.addEventListener("click", function (e) { if (e.target === el) closeModal(id); });
+        });
+
+        // Свайпы + долгое нажатие 1 сек
+        var sx = 0, sy = 0, dx = 0, active = false, isHoriz = null;
+        function clearPress() {
+          if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+          if (activeCard) { activeCard.classList.remove("is-pressing"); activeCard = null; }
+        }
+
+        function animateWeekChange(direction) {
+          if (isAnimating) return;
+          var targetMonday = addDays(currentMonday, direction === "next" ? 7 : -7);
+          if (direction === "next" && currentMonday >= MAX_MONDAY) return;
+          if (direction === "prev" && currentMonday <= MIN_MONDAY) return;
+
+          isAnimating = true;
+          var outX = direction === "next" ? "-28px" : "28px";
+          var inX = direction === "next" ? "28px" : "-28px";
+
+          daysList.classList.remove("is-swiping");
+          daysList.style.transition = "transform 0.14s ease-in, opacity 0.14s ease-in";
+          daysList.style.transform = "translateX(" + outX + ")";
+          daysList.style.opacity = "0";
+
+          setTimeout(function () {
+            currentMonday = targetMonday;
+            highlightedISO = null;
+            render();
+
+            daysList.style.transition = "none";
+            daysList.style.transform = "translateX(" + inX + ")";
+            daysList.style.opacity = "0";
+
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () {
+                daysList.style.transition = "transform 0.18s ease-out, opacity 0.18s ease-out";
+                daysList.style.transform = "translateX(0)";
+                daysList.style.opacity = "1";
+
+                setTimeout(function () {
+                  daysList.style.transition = "";
+                  daysList.style.transform = "";
+                  daysList.style.opacity = "";
+                  isAnimating = false;
+                }, 180);
+              });
+            });
+          }, 140);
+        }
+
+        daysList.addEventListener("touchstart", function (e) {
+          if (isAnimating || e.touches.length !== 1) return;
+          sx = e.touches[0].clientX;
+          sy = e.touches[0].clientY;
+          dx = 0; isHoriz = null; active = true;
+          clearPress();
+          var card = e.target.closest(".day-card");
+          if (card && card.dataset.iso) {
+            activeCard = card;
+            card.classList.add("is-pressing");
+            var iso = card.dataset.iso;
+            longPressTimer = setTimeout(function () {
+              clearPress(); active = false; openEdit(iso);
+            }, 1000);
+          }
+        }, { passive: true });
+
+        daysList.addEventListener("touchmove", function (e) {
+          if (!active || isAnimating || e.touches.length !== 1) return;
+          var mx = e.touches[0].clientX - sx;
+          var my = e.touches[0].clientY - sy;
+          if (Math.abs(mx) > 10 || Math.abs(my) > 10) clearPress();
+          if (isHoriz === null && (Math.abs(mx) > 10 || Math.abs(my) > 10)) isHoriz = Math.abs(mx) > Math.abs(my);
+          if (isHoriz) {
+            dx = mx;
+            daysList.classList.add("is-swiping");
+            daysList.style.transition = "none";
+            daysList.style.transform = "translateX(" + Math.max(-48, Math.min(48, dx * 0.35)) + "px)";
+          }
+        }, { passive: true });
+
+        function endSwipe() {
+          clearPress();
+          if (!active) return;
+          active = false;
+          daysList.classList.remove("is-swiping");
+
+          if (isHoriz) {
+            if (dx < -55 && currentMonday < MAX_MONDAY) {
+              animateWeekChange("next");
+              return;
+            }
+            if (dx > 55 && currentMonday > MIN_MONDAY) {
+              animateWeekChange("prev");
+              return;
+            }
+          }
+
+          daysList.style.transition = "transform 0.16s ease-out";
+          daysList.style.transform = "translateX(0)";
+          setTimeout(function () {
+            if (!isAnimating) {
+              daysList.style.transition = "";
+              daysList.style.transform = "";
+            }
+          }, 160);
+        }
+
+        daysList.addEventListener("touchend", endSwipe);
+        daysList.addEventListener("touchcancel", endSwipe);
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        initData();
+        bindEvents();
+        render();
+        scheduleMidnight();
+      });
+    })();
+  </script>
+</body>
+</html>
