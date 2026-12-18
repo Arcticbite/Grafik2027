@@ -9,6 +9,7 @@
   <link rel="apple-touch-icon" href="icon-192.png" />
   <title>График смен A. Malyshko 2027</title>
   <style>
+    /* Основные цветовые переменные тёмной темы */
     :root {
       --bg: #0f172a;
       --surface: #1e293b;
@@ -41,49 +42,56 @@
     }
 
     html, body {
-      min-height: 100%;
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
       background-color: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.35;
-      overflow-x: hidden;
+      line-height: 1.25;
+      overflow: hidden;
     }
 
     .app {
       width: 100%;
       max-width: 520px;
-      min-height: 100vh;
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
       margin: 0 auto;
-      padding: calc(12px + var(--safe-top)) 14px calc(24px + var(--safe-bottom));
+      padding: calc(8px + var(--safe-top)) 10px calc(10px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 8px;
+      overflow: hidden;
     }
 
     /* Шапка */
     .header {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 4px 2px;
+      gap: 10px;
+      padding: 2px 2px 0;
     }
 
     .header-info {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 1px;
       min-width: 0;
     }
 
     .header-title {
-      font-size: 1.35rem;
+      font-size: clamp(1rem, 3.8vw, 1.25rem);
       font-weight: 700;
       letter-spacing: -0.02em;
+      line-height: 1.15;
     }
 
     .header-subtitle {
-      font-size: 1.35rem;
+      font-size: clamp(1rem, 3.8vw, 1.25rem);
       font-weight: 800;
       color: #ffffff;
       letter-spacing: 0.02em;
@@ -91,19 +99,20 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      line-height: 1.15;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
     .icon-btn {
-      width: 46px;
-      height: 46px;
-      border-radius: var(--radius);
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background-color: var(--surface);
       color: var(--text);
@@ -128,20 +137,21 @@
 
     /* Навигация */
     .period-nav {
+      flex-shrink: 0;
       display: grid;
       grid-template-columns: 1fr auto 1fr;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
     }
 
     .nav-btn {
-      height: 44px;
-      padding: 0 10px;
+      height: 38px;
+      padding: 0 8px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background-color: var(--surface);
       color: var(--text);
-      font-size: 0.85rem;
+      font-size: clamp(0.72rem, 2.8vw, 0.84rem);
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -171,6 +181,10 @@
     .view-container {
       width: 100%;
       flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       touch-action: pan-y;
       will-change: transform, opacity;
       transition: transform 0.18s ease-out, opacity 0.18s ease-out;
@@ -182,20 +196,24 @@
 
     /* РЕЖИМ НЕДЕЛЯ: вертикальный список из 7 карточек */
     .days-list {
+      flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
       width: 100%;
     }
 
     .day-card {
       position: relative;
+      flex: 1;
+      min-height: 0;
       display: flex;
       align-items: stretch;
       width: 100%;
       background-color: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 12px;
       overflow: hidden;
       user-select: none;
       -webkit-user-select: none;
@@ -260,93 +278,69 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 14px 16px;
+      gap: 8px;
+      padding: 6px 12px;
       min-width: 0;
+      overflow: hidden;
     }
 
     .day-left {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      justify-content: center;
+      gap: 2px;
       min-width: 0;
     }
 
     .day-date-row {
       display: flex;
       align-items: baseline;
-      gap: 10px;
+      gap: 8px;
     }
 
     .day-weekday {
-      font-size: 1.1rem;
+      font-size: clamp(0.85rem, 3.2vw, 1.05rem);
       font-weight: 700;
       text-transform: uppercase;
       color: var(--card-accent, var(--text-muted));
-      line-height: 1.1;
+      line-height: 1.05;
     }
 
     .day-date {
-      font-size: 1.55rem;
+      font-size: clamp(1.1rem, 4.2vw, 1.45rem);
       font-weight: 800;
       color: var(--text);
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
-      line-height: 1.1;
+      line-height: 1.05;
     }
 
     .day-status {
-      font-size: 1.05rem;
+      font-size: clamp(0.82rem, 3vw, 1rem);
       font-weight: 700;
       color: var(--text);
+      line-height: 1.1;
     }
 
     .day-badges {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 2px;
+      gap: 4px;
+      flex-wrap: nowrap;
+      overflow: hidden;
+      margin-top: 1px;
     }
 
     .badge {
       display: inline-flex;
       align-items: center;
-      padding: 3px 8px;
+      padding: 1px 6px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.65rem;
       font-weight: 600;
       background-color: rgba(255, 255, 255, 0.06);
       color: var(--card-accent, var(--text-muted));
       border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .badge-selected {
-      color: #08121a;
-      background-color: var(--accent-primary);
-      border-color: var(--accent-primary);
-    }
-
-    .badge-edited {
-      color: #fde68a;
-      background-color: rgba(234, 179, 8, 0.16);
-      border-color: rgba(234, 179, 8, 0.45);
-    }
-
-    .day-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      text-align: right;
-      flex-shrink: 0;
-      gap: 4px;
-    }
-
-    .day-time {
-      font-size: 0.98rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
       white-space: nowrap;
     }
 
@@ -373,30 +367,76 @@
       border-color: rgba(234, 179, 8, 0.4);
     }
 
-    /* РЕЖИМ МЕСЯЦ: адаптивная сетка из 28–31 плиток */
+    /* РЕЖИМ МЕСЯЦ: понедельные блоки (Пн–Вс), ограниченные текущим месяцем */
+    .month-weeks {
+      flex: 1;
+      min-height: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .month-week-block {
+      flex: 1 1 0;
+      min-height: 0;
+      background-color: rgba(30, 41, 59, 0.42);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      border-radius: 11px;
+      padding: 5px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      overflow: hidden;
+    }
+
+    .month-week-block.is-single-row {
+      flex: 0.55 1 0;
+    }
+
+    .month-week-label {
+      flex-shrink: 0;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+      padding: 0 2px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
     .month-grid {
+      flex: 1;
+      min-height: 0;
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
+      grid-auto-rows: minmax(0, 1fr);
+      gap: 5px;
       width: 100%;
+      align-items: stretch;
     }
 
     @media (max-width: 340px) {
       .month-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 6px;
+        gap: 4px;
       }
     }
 
+    /* Плитка с левым вертикальным флажком */
     .month-tile {
       position: relative;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
+      align-items: stretch;
       background-color: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 9px;
       overflow: hidden;
-      min-height: 82px;
+      min-height: 0;
+      height: 100%;
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
@@ -421,39 +461,43 @@
       box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45);
     }
 
+    /* Левая цветная полоса на плитке (6px) */
     .tile-flag {
-      height: 8px;
-      width: 100%;
-      background-color: var(--card-accent, var(--accent-white));
+      width: 6px;
       flex-shrink: 0;
+      background-color: var(--card-accent, var(--accent-white));
     }
 
     .tile-body {
       flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      padding: 6px 7px 7px;
-      gap: 2px;
+      justify-content: center;
+      padding: 4px 6px 4px 8px;
+      gap: 1px;
+      overflow: hidden;
     }
 
     .tile-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
+      gap: 2px;
+      line-height: 1.05;
     }
 
     .tile-weekday {
-      font-size: 0.68rem;
-      font-weight: 700;
+      font-size: 0.92rem;
+      font-weight: 800;
       text-transform: uppercase;
       color: var(--card-accent, var(--text-muted));
+      line-height: 1.05;
     }
 
     .tile-check {
-      width: 15px;
-      height: 15px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       background-color: rgba(34, 197, 94, 0.18);
       border: 1.5px solid #22c55e;
@@ -464,8 +508,8 @@
     }
 
     .tile-check svg {
-      width: 9px;
-      height: 9px;
+      width: 10px;
+      height: 10px;
       stroke: #4ade80;
       fill: none;
       stroke-width: 3.5;
@@ -474,20 +518,21 @@
     }
 
     .tile-date {
-      font-size: 1.25rem;
+      font-size: 1.65rem;
       font-weight: 800;
       color: var(--text);
       font-variant-numeric: tabular-nums;
-      line-height: 1.1;
+      line-height: 1;
     }
 
     .tile-shift {
-      font-size: 0.72rem;
+      font-size: 0.95rem;
       font-weight: 700;
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      line-height: 1.05;
     }
 
     .tile-shift.is-work {
@@ -629,6 +674,7 @@
       display: none;
     }
 
+    /* Редактор смены */
     .shift-options {
       display: flex;
       flex-direction: column;
@@ -802,10 +848,12 @@
     }
 
     .footer-note {
+      flex-shrink: 0;
       text-align: center;
-      font-size: 0.75rem;
+      font-size: 0.68rem;
       color: var(--text-dim);
-      padding-top: 4px;
+      padding-top: 2px;
+      line-height: 1.1;
     }
   </style>
 </head>
@@ -814,15 +862,17 @@
     <header class="header">
       <div class="header-info">
         <h1 class="header-title">График 2027</h1>
-        <p class="header-subtitle" id="periodRangeText">04.01 – 10.01</p>
+        <p class="header-subtitle" id="periodRangeText">Январь 2027</p>
       </div>
       <div class="header-actions">
-        <button type="button" class="icon-btn" id="toggleViewBtn" aria-label="Режим Месяц / Неделя" title="Переключить Неделя / Месяц">
+        <button type="button" class="icon-btn is-active" id="toggleViewBtn" aria-label="Режим Месяц / Неделя" title="Переключить Неделя / Месяц">
           <svg id="toggleViewIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+            <line x1="3" y1="18" x2="3.01" y2="18"></line>
           </svg>
         </button>
         <button type="button" class="icon-btn" id="openStatsBtn" aria-label="Статистика" title="Статистика">
@@ -844,9 +894,9 @@
     </header>
 
     <nav class="period-nav" aria-label="Навигация">
-      <button type="button" class="nav-btn" id="prevPeriodBtn">← Пред. неделя</button>
+      <button type="button" class="nav-btn" id="prevPeriodBtn">← Пред. месяц</button>
       <button type="button" class="nav-btn nav-btn-center" id="todayBtn">Сегодня / Старт</button>
-      <button type="button" class="nav-btn" id="nextPeriodBtn">След. неделя →</button>
+      <button type="button" class="nav-btn" id="nextPeriodBtn">След. месяц →</button>
     </nav>
 
     <section class="view-container" id="viewContainer"></section>
@@ -1167,8 +1217,9 @@
       var overrides = {};
       var todayISO = toISO(new Date());
       var currentMonday = getMonday(todayISO >= MIN_DATE && todayISO <= MAX_DATE ? todayISO : DEFAULT_START);
-      var currentMonth = (todayISO >= MIN_DATE && todayISO <= MAX_DATE) ? parseISO(todayISO).getMonth() : 0;
-      var viewMode = "week"; // "week" | "month"
+      // По умолчанию открываем в режиме "Месяц" (Январь 2027)
+      var currentMonth = 0;
+      var viewMode = "month";
       var highlightedISO = null;
       var editingISO = null;
       var editingType = "shift1";
@@ -1314,48 +1365,83 @@
           prevBtn.disabled = currentMonth <= 0;
           nextBtn.disabled = currentMonth >= 11;
 
-          var gridEl = document.createElement("div");
-          gridEl.className = "month-grid";
+          var weeksWrap = document.createElement("div");
+          weeksWrap.className = "month-weeks";
 
           var prefix = YEAR + "-" + String(currentMonth + 1).padStart(2, "0") + "-";
           var daysCount = new Date(YEAR, currentMonth + 1, 0).getDate();
 
+          // Разбиваем дни месяца на блоки строго с Пн по Вс, без дней соседних месяцев
+          var weekBlocks = [];
+          var currentBlock = [];
           for (var d = 1; d <= daysCount; d++) {
             var mIso = prefix + String(d).padStart(2, "0");
-            var mItem = getDay(mIso);
-            if (!mItem) continue;
+            var mDt = parseISO(mIso);
+            currentBlock.push(mIso);
+            if (mDt.getDay() === 0 || d === daysCount) {
+              weekBlocks.push(currentBlock);
+              currentBlock = [];
+            }
+          }
 
-            var tile = document.createElement("div");
-            tile.className = "month-tile";
-            tile.dataset.iso = mIso;
-            tile.style.setProperty("--card-accent", COLOR_CSS[mItem.color] || "var(--accent-white)");
-            if (mIso === todayISO) tile.classList.add("is-today");
-            if (mIso === highlightedISO) tile.classList.add("is-selected");
+          for (var b = 0; b < weekBlocks.length; b++) {
+            var daysInBlock = weekBlocks[b];
+            var blockEl = document.createElement("div");
+            blockEl.className = "month-week-block" + (daysInBlock.length <= 4 ? " is-single-row" : "");
 
-            var mIsWork = mItem.title === "Смена 1" || mItem.title === "Смена 2";
-            var mIsDone = mIsWork && mIso < todayISO;
-            var mCheckHtml = mIsDone
-              ? '<span class="tile-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span>'
-              : "";
+            var firstIso = daysInBlock[0];
+            var lastIso = daysInBlock[daysInBlock.length - 1];
+            var labelEl = document.createElement("div");
+            labelEl.className = "month-week-label";
+            labelEl.textContent = firstIso === lastIso
+              ? fmtDDMM(firstIso)
+              : fmtDDMM(firstIso) + " – " + fmtDDMM(lastIso);
+            blockEl.appendChild(labelEl);
 
-            var shiftCls = "tile-shift" + (mIsWork ? " is-work" : "") + (mItem.isEdited ? " is-edited" : "");
+            var gridEl = document.createElement("div");
+            gridEl.className = "month-grid";
 
-            tile.innerHTML =
-              '<div class="tile-flag"></div>' +
-              '<div class="tile-body">' +
-                '<div class="tile-top">' +
-                  '<span class="tile-weekday">' + mItem.weekday + '</span>' +
-                  mCheckHtml +
-                '</div>' +
-                '<div class="tile-date">' + String(d).padStart(2, "0") + '</div>' +
-                '<div class="' + shiftCls + '">' + shortShiftLabel(mItem.title) + '</div>' +
-              '</div>';
+            for (var j = 0; j < daysInBlock.length; j++) {
+              var bIso = daysInBlock[j];
+              var mItem = getDay(bIso);
+              if (!mItem) continue;
 
-            gridEl.appendChild(tile);
+              var dayNum = bIso.split("-")[2];
+              var tile = document.createElement("div");
+              tile.className = "month-tile";
+              tile.dataset.iso = bIso;
+              tile.style.setProperty("--card-accent", COLOR_CSS[mItem.color] || "var(--accent-white)");
+              if (bIso === todayISO) tile.classList.add("is-today");
+              if (bIso === highlightedISO) tile.classList.add("is-selected");
+
+              var mIsWork = mItem.title === "Смена 1" || mItem.title === "Смена 2";
+              var mIsDone = mIsWork && bIso < todayISO;
+              var mCheckHtml = mIsDone
+                ? '<span class="tile-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span>'
+                : "";
+
+              var shiftCls = "tile-shift" + (mIsWork ? " is-work" : "") + (mItem.isEdited ? " is-edited" : "");
+
+              tile.innerHTML =
+                '<div class="tile-flag"></div>' +
+                '<div class="tile-body">' +
+                  '<div class="tile-top">' +
+                    '<span class="tile-weekday">' + mItem.weekday + '</span>' +
+                    mCheckHtml +
+                  '</div>' +
+                  '<div class="tile-date">' + dayNum + '</div>' +
+                  '<div class="' + shiftCls + '">' + shortShiftLabel(mItem.title) + '</div>' +
+                '</div>';
+
+              gridEl.appendChild(tile);
+            }
+
+            blockEl.appendChild(gridEl);
+            weeksWrap.appendChild(blockEl);
           }
 
           container.innerHTML = "";
-          container.appendChild(gridEl);
+          container.appendChild(weeksWrap);
         }
       }
 
@@ -1527,7 +1613,7 @@
           render();
         });
 
-        // Клик по плитке в режиме Месяц открывает эту неделю
+        // Клик по плитке в режиме Месяц открывает эту неделю в режиме Неделя
         container.addEventListener("click", function (e) {
           if (viewMode !== "month" || longPressed) return;
           var tile = e.target.closest(".month-tile");
